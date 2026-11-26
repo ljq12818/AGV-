@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGV 数智化系统 · 监控中心</title>
+<style>
+  :root{
+    --bg:#eef3f5; --card:#ffffff; --ink:#20303a; --muted:#7c8f9b;
+    --line:#e2eaee; --red:#c0392b; --green:#2f9e6f; --yellow:#d9a441;
+    --orange:#d97a2b; --blue:#2f7fbf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+  header{display:flex;align-items:center;gap:16px;padding:14px 22px;
+         background:#fff;border-bottom:1px solid var(--line);}
+  header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px}
+  header .sub{font-size:12px;color:var(--muted)}
+  .spacer{flex:1}
+  .pill{padding:4px 10px;border-radius:20px;font-size:12px;background:#f0f4f6;color:var(--muted)}
+  .pill.ok{background:#e7f6ef;color:var(--green)}
+  .pill.bad{background:#fdecea;color:var(--red)}
+  .alarm-badge{font-size:12px;padding:5px 12px;border-radius:6px;color:#fff;background:var(--green)}
+  main{display:grid;grid-template-columns:1.05fr 1.25fr;gap:14px;padding:14px 18px 22px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:14px 16px;min-height:0}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--muted);font-weight:600;
+           letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
+  .col{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .dev{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .dev:last-child{border-bottom:none}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c9d4da;flex:none}
+  .dot.on{background:var(--green);box-shadow:0 0 0 3px #e7f6ef}
+  .dev .proto{margin-left:auto;color:var(--muted);font-size:11px}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .kv .item{background:#f6f9fa;border-radius:8px;padding:8px 10px}
+  .kv .item b{display:block;font-size:15px;font-weight:600}
+  .kv .item span{font-size:11px;color:var(--muted)}
+  .ctrl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  select,button{font-family:inherit;font-size:13px;border-radius:7px;border:1px solid var(--line);
+                padding:8px 12px;background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--red);border-color:var(--red);color:#fff}
+  button.warn{background:#fff3e8;border-color:#f3d2b4;color:#a65a1f}
+  button.danger{background:#fdecea;border-color:#f5c2bd;color:#a1281b}
+  button:active{transform:translateY(1px)}
+  .chart-wrap{position:relative;height:150px}
+  canvas{width:100%;height:150px;display:block}
+  .legend{font-size:11px;color:var(--muted);display:flex;gap:14px;margin-top:6px}
+  .log{height:150px;overflow:auto;font-size:12px;line-height:1.7;color:#40525d;
+       font-family:"SF Mono",Menlo,monospace}
+  .log .t{color:#9aabb5;margin-right:6px}
+  .log .alarm{color:var(--red)}
+  .alarm-list{font-size:12px;margin-top:8px}
+  .alarm-list div{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:#fff7e6;color:#8a5a12}
+  .alarm-list div.lv3{background:#fdecea;color:#a1281b}
+  .alarm-list div.lv2{background:#fff1e6;color:#a65a1f}
+  .qa textarea{width:100%;height:64px;resize:none;border:1px solid var(--line);border-radius:8px;
+               padding:8px 10px;font-family:inherit;font-size:13px;color:var(--ink)}
+  .qa .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .badge-p1{background:#eef4ff;color:#2f5fbf;font-size:11px;padding:2px 8px;border-radius:10px}
+  .export{font-size:12px;color:var(--blue);text-decoration:none}
+  pre.code{background:#1e2630;color:#cde3f5;font-size:11px;line-height:1.55;border-radius:8px;
+           padding:10px 12px;overflow:auto;max-height:200px;margin:8px 0 0;
+           font-family:"SF Mono",Menlo,monospace}
+  .checks{font-size:12px;line-height:1.8;margin-top:8px}
+  .checks .ok{color:var(--green)}
+  .checks .fail{color:var(--red)}
+  .agent-row{display:flex;gap:8px;margin-top:8px}
+  .agent-row input{flex:1;font-family:inherit;font-size:13px;padding:8px 10px;
+                   border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+  .mic-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+           background:#fff;font-size:16px;cursor:pointer;line-height:1}
+  .mic-btn.rec{background:#fdecea;border-color:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(192,57,43,.15)}}
+  .qa-bubble{font-size:13px;line-height:1.7;background:#f6f9fa;border-radius:8px;
+             padding:9px 11px;margin-top:8px;color:var(--ink)}
+  .qa-bubble .src{font-size:11px;color:var(--muted);margin-left:6px}
+  .tag4{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+        background:#e7f6ef;color:var(--green);margin-right:6px}
+  .twin-card{grid-column:1 / -1}
+  #view3d{width:100%;height:360px;border-radius:8px;overflow:hidden;
+          background:linear-gradient(#eaf1f5,#dde6eb);cursor:grab;position:relative}
+  #view3d:active{cursor:grabbing}
+  #view3d canvas{width:100% !important;height:100% !important;display:block}
+  .twin-legend{display:flex;gap:16px;align-items:center;font-size:11px;
+               color:var(--muted);margin-top:8px}
+  .twin-legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;
+                   margin-right:5px;vertical-align:-1px}
+  .twin-legend .hint{margin-left:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>AGV 数智化系统 · 监控中心</h1>
+  <span class="sub">AI+工业机器人 · P0 数据链路</span>
+  <span class="spacer"></span>
+  <span class="pill" id="ws-state">连接中…</span>
+  <span class="pill" id="dev-count">设备 0/0</span>
+  <span class="alarm-badge" id="alarm-badge">正常</span>
+</header>
+
+<main>
+  <section class="card twin-card">
+    <h2>数字孪生 · 实时三维视图
+      <span class="sub" id="twin-info">等待遥测…</span></h2>
+    <div id="view3d"></div>
+    <div class="twin-legend">
+      <span><i class="sw" style="background:#2f9e6f"></i>绿色工位</span>
+      <span><i class="sw" style="background:#2f7fbf"></i>蓝色工位</span>
+      <span><i class="sw" style="background:#d97a2b"></i>橙色工位</span>
+      <span><i class="sw" style="background:#c79329"></i>AGV</span>
+      <span class="hint">拖动旋转 · 滚轮缩放</span>
+    </div>
+  </section>
+
+  <div class="col">
+    <section class="card">
+      <h2>设备状态 <span class="sub" id="hb">--</span></h2>
+      <div id="devices"></div>
+      <div class="kv">
+        <div class="item"><b id="v-x">--</b><span>X 坐标 (m)</span></div>
+        <div class="item"><b id="v-y">--</b><span>Y 坐标 (m)</span></div>
+        <div class="item"><b id="v-h">--</b><span>航向 (°)</span></div>
+        <div class="item"><b id="v-state">--</b><span>运行状态</span></div>
+        <div class="item"><b id="v-cargo">--</b><span>载货</span></div>
+        <div class="item"><b id="v-deliv">--</b><span>累计配送</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>指令输入 · 文本</h2>
+      <div class="ctrl-row">
+        <select id="sel-color">
+          <option value="any">目标：任意工位</option>
+          <option value="green">目标：绿色工位</option>
+          <option value="blue">目标：蓝色工位</option>
+          <option value="orange">目标：橙色工位</option>
+        </select>
+        <select id="sel-action">
+          <option value="auto">动作：自动装卸</option>
+          <option value="pick">动作：取货</option>
+          <option value="drop">动作：卸货</option>
+        </select>
+        <button class="primary" onclick="sendMission()">下发任务</button>
+      </div>
+      <div class="ctrl-row">
+        <button class="warn" onclick="sendCmd('pause')">暂停</button>
+        <button onclick="sendCmd('resume')">继续</button>
+        <button class="danger" onclick="sendCmd('estop')">急停</button>
+        <button onclick="sendCmd('reset')">复位</button>
+      </div>
+      <div class="qa" style="margin-top:12px">
+        <span class="tag4">模块②</span><b style="font-size:13px">语音指令</b>
+        <div class="agent-row">
+          <button class="mic-btn" id="mic" onclick="toggleMic()" title="语音输入">🎤</button>
+          <input id="voice-txt" placeholder="点击麦克风说：运到蓝色工位 / 停止 / 急停" readonly>
+        </div>
+        <div class="agent-row">
+          <input id="qa-q" placeholder="工业知识问答：当前配送了多少单？急停怎么处理？" onkeydown="if(event.key==='Enter')askQa()">
+          <button onclick="askQa()">提问</button>
+        </div>
+        <div class="qa-bubble" id="qa-a" style="display:none"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span><span class="tag4">模块①</span>AI 智能体 · 自然语言生成控制程序</span></h2>
+      <div class="agent-row">
+        <input id="agent-nl" value="把物料从绿色工位运到蓝色工位，载荷500g，循环2次"
+               onkeydown="if(event.key==='Enter')agentGen()">
+        <button class="primary" onclick="agentGen()">生成程序</button>
+      </div>
+      <div id="agent-out"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>运行监控 <a class="export" href="/api/export.csv">导出 CSV</a></h2>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div class="legend"><span>轮速 (rad/s)</span><span id="v-speed">--</span></div>
+      <div class="alarm-list" id="alarms"></div>
+    </section>
+
+    <section class="card">
+      <h2>实时日志</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const speedHist = [];
+const MAXP = 300;
+
+function fmt(v, n = 2) { return (v === undefined || v === null) ? '--' : Number(v).toFixed(n); }
+
+function wsConnect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen = () => { $('ws-state').textContent = '已连接'; $('ws-state').className = 'pill ok'; };
+  ws.onclose = () => {
+    $('ws-state').textContent = '已断开，重连中…'; $('ws-state').className = 'pill bad';
+    setTimeout(wsConnect, 1000);
+  };
+  ws.onmessage = ev => render(JSON.parse(ev.data));
+}
+
+function render(s) {
+  const a = s.agv || {};
+  if (window.AGV3D) window.AGV3D.update(a);
+  $('v-x').textContent = fmt(a.x);
+  $('v-y').textContent = fmt(a.y);
+  $('v-h').textContent = fmt(a.heading, 0);
+  $('v-state').textContent = a.state || '--';
+  $('v-cargo').textContent = a.cargo ? '有货' : '空载';
+  $('v-deliv').textContent = a.deliveries ?? '--';
+  $('v-speed').textContent = fmt(a.speed, 2) + ' rad/s';
+  $('hb').textContent = '心跳 ' + (s.agv && s.agv.ts ? new Date(a.ts * 1000).toLocaleTimeString() : '--');
+
+  // 设备
+  if (s.devices) {
+    $('dev-count').textContent = `设备 ${s.devices.online}/${s.devices.total}`;
+    $('dev-count').className = 'pill ' + (s.devices.online === s.devices.total ? 'ok' : 'bad');
+    $('devices').innerHTML = s.devices.devices.map(d => `
+      <div class="dev"><span class="dot ${d.online ? 'on' : ''}"></span>
+      <span>${d.name}</span><span class="proto">${d.protocol}</span></div>`).join('');
+  }
+
+  // 报警
+  const level = s.alarm_level || 0;
+  const names = ['正常', '提示', '警告', '紧急'];
+  const colors = ['#2f9e6f', '#d9a441', '#d97a2b', '#c0392b'];
+  $('alarm-badge').textContent = names[level];
+  $('alarm-badge').style.background = colors[level];
+  $('alarms').innerHTML = (s.alarms || []).map(x =>
+    `<div class="lv${x.level}">[${names[x.level]}] ${x.message}</div>`).join('');
+
+  // 日志
+  const logs = (s.events || []).slice().reverse().map(e => {
+    const t = new Date(e.ts * 1000).toLocaleTimeString();
+    return `<div class="${e.kind === 'alarm' ? 'alarm' : ''}"><span class="t">${t}</span>${e.message}</div>`;
+  }).join('');
+  $('log').innerHTML = logs;
+
+  // 曲线
+  speedHist.push(Number(a.speed || 0));
+  if (speedHist.length > MAXP) speedHist.shift();
+  drawChart();
+}
+
+function drawChart() {
+  const cv = $('chart');
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#eef3f5'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = 8 + (h - 20) * i / 4;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  if (speedHist.length < 2) return;
+  const max = Math.max(6, ...speedHist);
+  ctx.beginPath();
+  speedHist.forEach((v, i) => {
+    const x = w * i / (MAXP - 1);
+    const y = h - 12 - (h - 24) * v / max;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.strokeStyle = '#2f7fbf'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+async function sendCmd(cmd) {
+  await fetch('/api/command', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cmd })
+  });
+}
+
+async function sendMission() {
+  await fetch('/api/command', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      cmd: 'mission',
+      color: $('sel-color').value,
+      action: $('sel-action').value
+    })
+  });
+}
+
+/* ── 模块① AI 智能体 ─────────────────────────── */
+let lastAgent = null;
+
+async function agentGen() {
+  const nl = $('agent-nl').value.trim();
+  if (!nl) return;
+  const r = await (await fetch('/api/agent/generate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nl })
+  })).json();
+  lastAgent = r;
+  $('agent-out').innerHTML = `
+    <div class="checks">
+      ${r.checks.map(c => `<div class="${c.startsWith('[OK') ? 'ok' : 'fail'}">${c}</div>`).join('')}
+      <div>耗时 ${r.elapsed_ms} ms · PLC=${r.plc_model} · AGV=${r.agv_model}
+        &nbsp;<button class="${r.ok ? 'primary' : ''}" ${r.ok ? '' : 'disabled'}
+        onclick="agentDispatch()">下发到数字孪生 ▶</button></div>
+    </div>
+    <details open><summary style="font-size:12px;color:var(--muted);cursor:pointer">S7-1200 ST 程序</summary>
+      <pre class="code">${r.plc_code.replace(/</g, '&lt;')}</pre></details>
+    <details><summary style="font-size:12px;color:var(--muted);cursor:pointer">AGV 任务脚本</summary>
+      <pre class="code">${r.agv_code.replace(/</g, '&lt;')}</pre></details>`;
+}
+
+async function agentDispatch() {
+  if (!lastAgent || !lastAgent.ok) return;
+  await fetch('/api/agent/dispatch', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      color: lastAgent.meta.to,
+      action: lastAgent.meta.action,
+      loop: lastAgent.meta.loop
+    })
+  });
+  speak('程序已下发，AGV 开始执行搬运任务');
+}
+
+/* ── 模块② 语音指令 + 知识问答 ───────────────── */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+
+function toggleMic() {
+  if (!SR) { alert('当前浏览器不支持语音识别，请用 Chrome/Edge'); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = 'zh-CN'; rec.interimResults = false;
+  $('mic').classList.add('rec');
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    $('voice-txt').value = txt;
+    voiceCommand(txt);
+  };
+  rec.onend = () => { $('mic').classList.remove('rec'); rec = null; };
+  rec.onerror = () => { $('mic').classList.remove('rec'); rec = null; };
+  rec.start();
+}
+
+async function voiceCommand(txt) {
+  let cmd = 'mission', color = 'any';
+  if (/急停|紧急停/.test(txt)) cmd = 'estop';
+  else if (/暂停|停下(?!来)/.test(txt)) cmd = 'pause';
+  else if (/继续|恢复/.test(txt)) cmd = 'resume';
+  else if (/复位|重来/.test(txt)) cmd = 'reset';
+  else if (/绿/.test(txt)) color = 'green';
+  else if (/蓝/.test(txt)) color = 'blue';
+  else if (/橙/.test(txt)) color = 'orange';
+  if (cmd === 'mission') {
+    await sendCmdTo({ cmd, color });
+    speak(`收到，前往${color === 'any' ? '任意' : color}工位`);
+  } else {
+    await sendCmdTo({ cmd });
+    speak('已执行');
+  }
+}
+
+function sendCmdTo(body) {
+  return fetch('/api/command', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+}
+
+function speak(txt) {
+  try {
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'zh-CN'; u.rate = 1.1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+async function askQa() {
+  const q = $('qa-q').value.trim();
+  if (!q) return;
+  const r = await (await fetch('/api/qa', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q })
+  })).json();
+  const src = r.src === 'live' ? '实时数据' : r.src === 'faq' ? '知识库' : '';
+  $('qa-a').style.display = 'block';
+  $('qa-a').innerHTML = r.a + (src ? `<span class="src">〔${src}〕</span>` : '');
+  speak(r.a.slice(0, 80));
+}
+
+/* 紧急报警语音播报（去重） */
+let ttsAlarms = new Set();
+setInterval(() => {
+  document.querySelectorAll('.alarm-list div.lv3').forEach(el => {
+    if (!ttsAlarms.has(el.textContent)) {
+      ttsAlarms.add(el.textContent);
+      speak('紧急报警：' + el.textContent.replace(/^\[紧急\]\s*/, ''));
+    }
+  });
+}, 2000);
+
+wsConnect();
+</script>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const host = document.getElementById('view3d');
+const info = document.getElementById('twin-info');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeaf1f5);
+scene.fog = new THREE.Fog(0xeaf1f5, 26, 46);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(7, 15, 9);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
+sun.shadow.camera.top = 14;   sun.shadow.camera.bottom = -14;
+sun.shadow.camera.near = 1;   sun.shadow.camera.far = 50;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdce8f2, 0.55);
+fill.position.set(-9, 7, -11);
+scene.add(fill);
+
+const mat = (c, rough = 0.8, metal = 0.08) =>
+  new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal });
+
+/* 世界坐标 (x, y) -> three 坐标 (x, -z)，世界 Z 为高度 */
+const sx = x => x, sz = y => -y;
+
+/* ── 地面 ── */
+const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 12), mat(0xd2dbe1, 0.96, 0.02));
+floor.position.y = -0.1;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ── 黄色通道线（对应 Webots 里 y = ±1.8 / ±4.2）── */
+[-1.8, 1.8, -4.2, 4.2].forEach(y => {
+  const line = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.02, 0.07), mat(0xf2c53d, 0.6, 0.1));
+  line.position.set(0, 0.012, sz(y));
+  scene.add(line);
+});
+
+/* ── 四周挡边（低矮，避免遮挡视野）── */
+[-5.5, 5.5].forEach(y => {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.35, 0.18), mat(0x3c454d, 0.7, 0.2));
+  wall.position.set(0, 0.175, sz(y));
+  wall.castShadow = true; wall.receiveShadow = true;
+  scene.add(wall);
+});
+
+/* ── 三个工位 ── */
+const STATIONS = [
+  { key: 'green',  x: -4.5, y: 3.6,  color: 0x2f9e6f, name: '绿色工位' },
+  { key: 'blue',   x:  4.2, y: 3.6,  color: 0x2f7fbf, name: '蓝色工位' },
+  { key: 'orange', x:  0.0, y: -3.8, color: 0xd97a2b, name: '橙色工位' },
+];
+
+STATIONS.forEach(s => {
+  const g = new THREE.Group();
+  // 平台
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 1.9), mat(0x9aa8b2, 0.85, 0.15));
+  base.position.y = 0.06;
+  base.castShadow = true; base.receiveShadow = true;
+  g.add(base);
+  // 彩色标识柱
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.5), mat(s.color, 0.55, 0.2));
+  pillar.position.set(0, 0.2, 0);
+  pillar.castShadow = true;
+  g.add(pillar);
+  // 立牌
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), mat(s.color, 0.5, 0.25));
+  board.position.set(0.75, 0.4, -0.75);
+  board.castShadow = true;
+  g.add(board);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.03), mat(s.color, 0.5, 0.2));
+  plate.position.set(0.75, 0.78, -0.75);
+  g.add(plate);
+  // 顶灯
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12),
+    new THREE.MeshStandardMaterial({ color: s.color, emissive: s.color, emissiveIntensity: 0.85 }));
+  lamp.position.set(0.75, 0.94, -0.75);
+  g.add(lamp);
+
+  g.position.set(sx(s.x), 0, sz(s.y));
+  scene.add(g);
+});
+
+/* ── AGV 模型（车头朝 -Z）── */
+const agv = new THREE.Group();
+const bodyMat = mat(0xc79329, 0.5, 0.25);
+const darkMat = mat(0x2a2620, 0.65, 0.2);
+const trimMat = mat(0x9e7720, 0.45, 0.3);
+
+const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.09, 0.68), darkMat);
+chassis.position.y = 0.10; chassis.castShadow = true; agv.add(chassis);
+
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.26, 0.62), bodyMat);
+torso.position.y = 0.27; torso.castShadow = true; agv.add(torso);
+
+const lid = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.08, 0.54), trimMat);
+lid.position.y = 0.44; lid.castShadow = true; agv.add(lid);
+
+[-0.36, 0.36].forEach(x => {
+  const track = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.70), darkMat);
+  track.position.set(x, 0.13, 0);
+  track.castShadow = true;
+  agv.add(track);
+});
+
+/* 双筒眼睛（车头 -Z）*/
+[-0.10, 0.10].forEach(x => {
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.10, 20), darkMat);
+  eye.rotation.x = Math.PI / 2;
+  eye.position.set(x, 0.46, -0.30);
+  agv.add(eye);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.02, 20),
+    new THREE.MeshStandardMaterial({ color: 0x7fd8ff, emissive: 0x2b7fa8, emissiveIntensity: 0.7 }));
+  lens.rotation.x = Math.PI / 2;
+  lens.position.set(x, 0.46, -0.355);
+  agv.add(lens);
+});
+
+/* 状态灯 */
+const ledMat = new THREE.MeshStandardMaterial({
+  color: 0x2f9e6f, emissive: 0x2f9e6f, emissiveIntensity: 1.0
+});
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), ledMat);
+led.position.set(0, 0.53, 0.10);
+agv.add(led);
+
+/* 载货托盘上的箱子 */
+const cargoBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.34), mat(0xc9a06a, 0.9, 0.05));
+cargoBox.position.set(0, 0.60, 0.04);
+cargoBox.castShadow = true;
+cargoBox.visible = false;
+agv.add(cargoBox);
+
+scene.add(agv);
+
+/* ── 行驶轨迹 ── */
+const MAX_TRAIL = 260;
+const trailPts = [];
+const trailGeo = new THREE.BufferGeometry();
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
+  color: 0x2f7fbf, transparent: true, opacity: 0.5
+}));
+scene.add(trail);
+
+/* ── 相机轨道控制 ── */
+let theta = 0.0, phi = 0.52, radius = 15.5;
+const targetPos = new THREE.Vector3(0, 0.3, 0);
+
+function placeCamera() {
+  const sp = Math.min(Math.max(phi, 0.22), 1.36);
+  camera.position.set(
+    radius * Math.sin(sp) * Math.sin(theta),
+    radius * Math.cos(sp),
+    radius * Math.sin(sp) * Math.cos(theta)
+  );
+  camera.lookAt(targetPos);
+}
+placeCamera();
+
+let dragging = false, lx = 0, ly = 0;
+host.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('mouseup', () => { dragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  theta -= (e.clientX - lx) * 0.006;
+  phi -= (e.clientY - ly) * 0.005;
+  phi = Math.min(Math.max(phi, 0.22), 1.36);
+  lx = e.clientX; ly = e.clientY;
+  placeCamera();
+});
+host.addEventListener('wheel', e => {
+  e.preventDefault();
+  radius *= 1 + Math.sign(e.deltaY) * 0.08;
+  radius = Math.min(Math.max(radius, 8), 32);
+  placeCamera();
+}, { passive: false });
+
+/* ── 遥测接入 ── */
+const STATE_COLOR = {
+  DRIVE:  0x2f7fbf,
+  DOCK:   0xd97a2b,
+  RETURN: 0xd9a441,
+  IDLE:   0x2f9e6f,
+  PATROL: 0x2f9e6f,
+  OFFLINE:0xc0392b,
+};
+
+const cur = { x: -1.4, y: 0.35, h: 0 };
+const tgt = { x: -1.4, y: 0.35, h: 0 };
+let live = false;
+let trailClock = 0;
+
+function update(a) {
+  if (!a || typeof a.x !== 'number' || typeof a.y !== 'number') return;
+  const first = !live;
+  tgt.x = a.x; tgt.y = a.y; tgt.h = Number(a.heading || 0);
+  if (first) {
+    // 首帧直接对齐，避免从默认位置拉出一条假轨迹
+    cur.x = tgt.x; cur.y = tgt.y; cur.h = tgt.h;
+    trailPts.length = 0;
+    trailGeo.setFromPoints([]);
+  }
+  live = true;
+
+  const st = a.state || '--';
+  info.textContent = `X ${a.x.toFixed(2)} m · Y ${a.y.toFixed(2)} m · ` +
+    `航向 ${Number(a.heading || 0).toFixed(0)}° · ${st} · 配送 ${a.deliveries ?? 0}`;
+
+  const c = STATE_COLOR[st] ?? 0x7c8f9b;
+  ledMat.color.setHex(c);
+  ledMat.emissive.setHex(c);
+  cargoBox.visible = !!a.cargo;
+}
+
+window.AGV3D = { update };
+
+/* ── 渲染循环 ── */
+function tick() {
+  requestAnimationFrame(tick);
+
+  if (live) {
+    cur.x += (tgt.x - cur.x) * 0.20;
+    cur.y += (tgt.y - cur.y) * 0.20;
+    let dh = ((tgt.h - cur.h + 540) % 360) - 180;
+    cur.h += dh * 0.20;
+
+    agv.position.set(sx(cur.x), 0, sz(cur.y));
+    agv.rotation.y = -cur.h * Math.PI / 180;
+
+    trailClock++;
+    if (trailClock % 4 === 0) {
+      const last = trailPts[trailPts.length - 1];
+      if (!last || Math.hypot(last.x - sx(cur.x), last.z - sz(cur.y)) > 0.08) {
+        trailPts.push(new THREE.Vector3(sx(cur.x), 0.03, sz(cur.y)));
+        if (trailPts.length > MAX_TRAIL) trailPts.shift();
+        trailGeo.setFromPoints(trailPts);
+      }
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+resize();
+new ResizeObserver(resize).observe(host);
+
+tick();
+</script>
+</body>
+</html>

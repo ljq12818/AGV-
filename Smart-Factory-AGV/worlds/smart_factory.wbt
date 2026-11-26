@@ -1,0 +1,784 @@
+#VRML_SIM R2025b utf8
+# Smart Factory AGV Pro — WALL-E inspired · Industrial theme
+# Binocular eyes · boxy chassis · factory logistics floor
+# 说明：不依赖任何外部 PROTO，全部使用基础节点，离线可加载
+
+WorldInfo {
+  basicTimeStep 32
+  gravity 9.81
+  contactProperties [
+    ContactProperties {
+      material1 "default"
+      material2 "default"
+      coulombFriction 0.7
+      bounce 0
+    }
+  ]
+}
+Viewpoint {
+  # 相机贴近 AGV 出生点 (-1.4, 0.35)，俯视 34°，保证机器人就在画面正中
+  orientation 1 0 0 -0.587
+  position -1.4 2.0 3.2
+  description "Smart Factory | WALL-E Style AGV"
+}
+Background { skyColor 0.52 0.72 0.92 }
+
+# ── Industrial lighting ──
+DirectionalLight {
+  ambientIntensity 0.38
+  direction 0.35 -1 -0.25
+  intensity 1.55
+  castShadows TRUE
+}
+DirectionalLight {
+  ambientIntensity 0.25
+  direction -0.55 -0.7 0.35
+  intensity 0.85
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 1.1
+  location -3 2.2 2
+  color 1 0.95 0.85
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 1.0
+  location 3 2.2 -1
+  color 0.9 0.95 1
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 0.7
+  location 0 2.8 0
+  color 1 0.9 0.7
+}
+
+# ── Factory floor (concrete + wear) ──
+# R2025b 已移除 Floor PROTO，改用自包含几何体，避免节点被跳过
+Solid {
+  translation 0 -0.02 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.38 0.40 0.42
+        roughness 0.82
+        metalness 0.05
+      }
+      geometry Box {
+        size 16 0.04 12
+      }
+    }
+  ]
+}
+
+# ── High-vis yellow safety lanes ──
+Transform { translation -5.5 0.006 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 0.06 0.01 10 } } ] }
+Transform { translation -2.75 0.006 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 0.06 0.01 10 } } ] }
+Transform { translation 0 0.006 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 0.06 0.01 10 } } ] }
+Transform { translation 2.75 0.006 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 0.06 0.01 10 } } ] }
+Transform { translation 5.5 0.006 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 0.06 0.01 10 } } ] }
+Transform { translation 0 0.006 -4.2 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 12.5 0.01 0.05 } } ] }
+Transform { translation 0 0.006 -1.8 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 12.5 0.01 0.05 } } ] }
+Transform { translation 0 0.006 1.8 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 12.5 0.01 0.05 } } ] }
+Transform { translation 0 0.006 4.2 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.78 0.08 roughness 0.6 } geometry Box { size 12.5 0.01 0.05 } } ] }
+
+# ── Factory perimeter walls ──
+Transform { translation -7.2 0.7 0 children [ Shape { appearance PBRAppearance { baseColor 0.22 0.26 0.30 roughness 0.55 metalness 0.15 } geometry Box { size 0.18 1.4 11.5 } } ] }
+Transform { translation 7.2 0.7 0 children [ Shape { appearance PBRAppearance { baseColor 0.22 0.26 0.30 roughness 0.55 metalness 0.15 } geometry Box { size 0.18 1.4 11.5 } } ] }
+Transform { translation 0 0.7 -5.5 children [ Shape { appearance PBRAppearance { baseColor 0.22 0.26 0.30 roughness 0.55 metalness 0.15 } geometry Box { size 14.6 1.4 0.18 } } ] }
+Transform { translation 0 0.7 5.5 children [ Shape { appearance PBRAppearance { baseColor 0.22 0.26 0.30 roughness 0.55 metalness 0.15 } geometry Box { size 14.6 1.4 0.18 } } ] }
+
+# ── Overhead beam structure (factory ceiling feel) ──
+Transform { translation 0 2.4 0 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.30 0.32 roughness 0.4 metalness 0.5 } geometry Box { size 14 0.12 0.25 } } ] }
+Transform { translation -3.5 2.0 0 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.30 0.32 roughness 0.4 metalness 0.5 } geometry Box { size 0.12 0.85 0.12 } } ] }
+Transform { translation 3.5 2.0 0 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.30 0.32 roughness 0.4 metalness 0.5 } geometry Box { size 0.12 0.85 0.12 } } ] }
+Transform { translation 0 2.4 -3 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.30 0.32 roughness 0.4 metalness 0.5 } geometry Box { size 14 0.1 0.18 } } ] }
+Transform { translation 0 2.4 3 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.30 0.32 roughness 0.4 metalness 0.5 } geometry Box { size 14 0.1 0.18 } } ] }
+
+# ── Storage racks / shelves (left wall) ──
+Transform { translation -6.5 0.55 -2.5 children [
+  Shape { appearance PBRAppearance { baseColor 0.35 0.28 0.18 roughness 0.7 } geometry Box { size 0.9 1.1 2.8 } }
+  Transform { translation 0 0.15 0 children [ Shape { appearance PBRAppearance { baseColor 0.55 0.45 0.25 roughness 0.6 } geometry Box { size 0.85 0.04 2.6 } } ] }
+  Transform { translation 0 0.45 0 children [ Shape { appearance PBRAppearance { baseColor 0.55 0.45 0.25 roughness 0.6 } geometry Box { size 0.85 0.04 2.6 } } ] }
+] }
+Transform { translation -6.5 0.55 2.5 children [
+  Shape { appearance PBRAppearance { baseColor 0.35 0.28 0.18 roughness 0.7 } geometry Box { size 0.9 1.1 2.8 } }
+  Transform { translation 0 0.15 0 children [ Shape { appearance PBRAppearance { baseColor 0.55 0.45 0.25 roughness 0.6 } geometry Box { size 0.85 0.04 2.6 } } ] }
+  Transform { translation 0 0.45 0 children [ Shape { appearance PBRAppearance { baseColor 0.55 0.45 0.25 roughness 0.6 } geometry Box { size 0.85 0.04 2.6 } } ] }
+] }
+
+# ── Conveyor-style platform (rear) ──
+Transform { translation 0 0.18 -4.8 children [
+  Shape { appearance PBRAppearance { baseColor 0.25 0.27 0.30 roughness 0.45 metalness 0.4 } geometry Box { size 8 0.28 0.9 } }
+  Transform { translation 0 0.2 0 children [ Shape { appearance PBRAppearance { baseColor 0.4 0.42 0.45 roughness 0.5 } geometry Box { size 7.6 0.06 0.7 } } ] }
+] }
+
+# ── Work stations (color-coded, more industrial) ──
+# GREEN station — loading
+Transform { translation -4.5 0.0 3.6 children [
+  Shape { appearance PBRAppearance { baseColor 0.18 0.22 0.28 roughness 0.4 metalness 0.25 } geometry Box { size 1.5 0.08 1.1 } }
+  Transform { translation 0 0.35 0 children [ Shape { appearance PBRAppearance { baseColor 0.20 0.35 0.55 roughness 0.35 metalness 0.2 } geometry Box { size 1.35 0.55 0.95 } } ] }
+  Transform { translation 0 0.68 0 children [ Shape { appearance PBRAppearance { baseColor 0.75 0.82 0.88 roughness 0.35 } geometry Box { size 1.2 0.1 0.8 } } ] }
+  # glowing green marker
+  Transform { translation 0 0.85 0 children [ Shape { appearance PBRAppearance { baseColor 0.15 0.9 0.35 roughness 0.2 metalness 0.05 emissiveColor 0.06 0.45 0.15 } geometry Box { size 0.55 0.22 0.4 } } ] }
+  # side pillars
+  Transform { translation -0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+  Transform { translation 0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+] }
+# BLUE station
+Transform { translation 4.2 0.0 3.6 children [
+  Shape { appearance PBRAppearance { baseColor 0.18 0.22 0.28 roughness 0.4 metalness 0.25 } geometry Box { size 1.5 0.08 1.1 } }
+  Transform { translation 0 0.35 0 children [ Shape { appearance PBRAppearance { baseColor 0.20 0.35 0.55 roughness 0.35 metalness 0.2 } geometry Box { size 1.35 0.55 0.95 } } ] }
+  Transform { translation 0 0.68 0 children [ Shape { appearance PBRAppearance { baseColor 0.75 0.82 0.88 roughness 0.35 } geometry Box { size 1.2 0.1 0.8 } } ] }
+  Transform { translation 0 0.85 0 children [ Shape { appearance PBRAppearance { baseColor 0.2 0.45 0.95 roughness 0.2 metalness 0.05 emissiveColor 0.06 0.15 0.45 } geometry Box { size 0.55 0.22 0.4 } } ] }
+  Transform { translation -0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+  Transform { translation 0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+] }
+# ORANGE station
+Transform { translation 0.0 0.0 -3.8 children [
+  Shape { appearance PBRAppearance { baseColor 0.18 0.22 0.28 roughness 0.4 metalness 0.25 } geometry Box { size 1.5 0.08 1.1 } }
+  Transform { translation 0 0.35 0 children [ Shape { appearance PBRAppearance { baseColor 0.20 0.35 0.55 roughness 0.35 metalness 0.2 } geometry Box { size 1.35 0.55 0.95 } } ] }
+  Transform { translation 0 0.68 0 children [ Shape { appearance PBRAppearance { baseColor 0.75 0.82 0.88 roughness 0.35 } geometry Box { size 1.2 0.1 0.8 } } ] }
+  Transform { translation 0 0.85 0 children [ Shape { appearance PBRAppearance { baseColor 0.98 0.55 0.12 roughness 0.2 metalness 0.05 emissiveColor 0.45 0.22 0.04 } geometry Box { size 0.55 0.22 0.4 } } ] }
+  Transform { translation -0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+  Transform { translation 0.6 0.4 0.4 children [ Shape { appearance PBRAppearance { baseColor 0.3 0.32 0.35 roughness 0.4 metalness 0.3 } geometry Cylinder { radius 0.04 height 0.7 } } ] }
+] }
+
+# ── Cargo pallets / boxes scattered ──
+Transform { translation -2.0 0.18 -0.5 children [
+  Shape { appearance PBRAppearance { baseColor 0.45 0.32 0.18 roughness 0.85 } geometry Box { size 0.7 0.16 0.55 } }
+  Transform { translation 0 0.22 0 children [ Shape { appearance PBRAppearance { baseColor 0.85 0.25 0.18 roughness 0.3 } geometry Box { size 0.48 0.28 0.4 } } ] }
+] }
+Transform { translation 1.8 0.18 2.0 children [
+  Shape { appearance PBRAppearance { baseColor 0.45 0.32 0.18 roughness 0.85 } geometry Box { size 0.7 0.16 0.55 } }
+  Transform { translation 0 0.22 0 children [ Shape { appearance PBRAppearance { baseColor 0.2 0.7 0.35 roughness 0.3 } geometry Box { size 0.48 0.28 0.4 } } ] }
+] }
+Transform { translation 3.5 0.18 -1.5 children [
+  Shape { appearance PBRAppearance { baseColor 0.45 0.32 0.18 roughness 0.85 } geometry Box { size 0.65 0.14 0.5 } }
+  Transform { translation 0 0.2 0 children [ Shape { appearance PBRAppearance { baseColor 0.25 0.4 0.85 roughness 0.3 } geometry Box { size 0.42 0.24 0.35 } } ] }
+] }
+Transform { translation -3.8 0.15 1.0 children [
+  Shape { appearance PBRAppearance { baseColor 0.4 0.3 0.16 roughness 0.9 } geometry Box { size 0.55 0.14 0.45 } }
+] }
+Transform { translation 5.2 0.15 0.5 children [
+  Shape { appearance PBRAppearance { baseColor 0.4 0.3 0.16 roughness 0.9 } geometry Box { size 0.5 0.12 0.4 } }
+] }
+
+# ── Safety bollards ──
+Transform { translation -5.0 0.25 4.5 children [ Shape { appearance PBRAppearance { baseColor 0.95 0.75 0.1 roughness 0.4 } geometry Cylinder { radius 0.08 height 0.5 } } ] }
+Transform { translation 5.0 0.25 4.5 children [ Shape { appearance PBRAppearance { baseColor 0.95 0.75 0.1 roughness 0.4 } geometry Cylinder { radius 0.08 height 0.5 } } ] }
+Transform { translation -5.0 0.25 -4.5 children [ Shape { appearance PBRAppearance { baseColor 0.95 0.75 0.1 roughness 0.4 } geometry Cylinder { radius 0.08 height 0.5 } } ] }
+Transform { translation 5.0 0.25 -4.5 children [ Shape { appearance PBRAppearance { baseColor 0.95 0.75 0.1 roughness 0.4 } geometry Cylinder { radius 0.08 height 0.5 } } ] }
+
+# ════════════════════════════════════════════════════════════════
+#  AGV — WALL-E inspired industrial design
+#  Boxy body · binocular camera eyes · neck · chunky treads look
+# ════════════════════════════════════════════════════════════════
+Robot {
+  name "SmartFactory_AGV"
+  supervisor TRUE
+  translation -1.4 0.105 0.35
+  rotation 0 1 0 3.1416
+  children [
+
+    # ========== BODY (WALL-E boxy yellow) ==========
+    # Main torso
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.58 0.16
+        roughness 0.42
+        metalness 0.22
+      }
+      geometry Box { size 0.70 0.26 0.62 }
+    }
+    # Dark belly / undercarriage
+    Transform {
+      translation 0 -0.10 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.16 0.14 0.11
+            roughness 0.55
+            metalness 0.28
+          }
+          geometry Box { size 0.74 0.08 0.66 }
+        }
+      ]
+    }
+    # Upper lid / shoulder plate
+    Transform {
+      translation 0 0.16 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.62 0.46 0.14
+            roughness 0.38
+            metalness 0.28
+          }
+          geometry Box { size 0.64 0.08 0.54 }
+        }
+      ]
+    }
+    # Rivet-like side details (left)
+    Transform {
+      translation -0.355 0.02 0.15
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.35 0.32 0.25
+            roughness 0.4
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.025 height 0.02 }
+        }
+      ]
+    }
+    Transform {
+      translation -0.355 0.02 -0.15
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.35 0.32 0.25
+            roughness 0.4
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.025 height 0.02 }
+        }
+      ]
+    }
+    # Rivet-like side details (right)
+    Transform {
+      translation 0.355 0.02 0.15
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.35 0.32 0.25
+            roughness 0.4
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.025 height 0.02 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.355 0.02 -0.15
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.35 0.32 0.25
+            roughness 0.4
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.025 height 0.02 }
+        }
+      ]
+    }
+
+    # ========== CARGO TRAY (open top like WALL-E solar panels area) ==========
+    Transform {
+      translation 0 0.24 0.06
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.32 0.30 0.26
+            roughness 0.48
+            metalness 0.35
+          }
+          geometry Box { size 0.52 0.03 0.42 }
+        }
+      ]
+    }
+    # Tray walls
+    Transform {
+      translation -0.25 0.30 0.06
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.55 0.45 0.22
+            roughness 0.4
+            metalness 0.25
+          }
+          geometry Box { size 0.03 0.10 0.42 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.25 0.30 0.06
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.55 0.45 0.22
+            roughness 0.4
+            metalness 0.25
+          }
+          geometry Box { size 0.03 0.10 0.42 }
+        }
+      ]
+    }
+    Transform {
+      translation 0 0.30 0.26
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.55 0.45 0.22
+            roughness 0.4
+            metalness 0.25
+          }
+          geometry Box { size 0.52 0.10 0.03 }
+        }
+      ]
+    }
+
+    # ========== TRACK HOUSINGS (tank-tread look) ==========
+    Transform {
+      translation -0.40 0.0 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.20 0.18 0.15
+            roughness 0.55
+            metalness 0.35
+          }
+          geometry Box { size 0.14 0.26 0.72 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.40 0.0 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.20 0.18 0.15
+            roughness 0.55
+            metalness 0.35
+          }
+          geometry Box { size 0.14 0.26 0.72 }
+        }
+      ]
+    }
+    # Tread rubber strip
+    Transform {
+      translation -0.47 0.0 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.10 0.09 0.08
+            roughness 0.75
+            metalness 0.15
+          }
+          geometry Box { size 0.04 0.20 0.68 }
+        }
+      ]
+    }
+    Transform {
+      translation 0.47 0.0 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.10 0.09 0.08
+            roughness 0.75
+            metalness 0.15
+          }
+          geometry Box { size 0.04 0.20 0.68 }
+        }
+      ]
+    }
+
+    # ========== NECK + HEAD (classic WALL-E binocular) ==========
+    # Neck tube
+    Transform {
+      translation 0 0.28 -0.20
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.42 0.40 0.35
+            roughness 0.32
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.045 height 0.16 }
+        }
+      ]
+    }
+    # Head box
+    Transform {
+      translation 0 0.42 -0.22
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.58 0.44 0.16
+            roughness 0.35
+            metalness 0.3
+          }
+          geometry Box { size 0.40 0.12 0.26 }
+        }
+      ]
+    }
+    # Brow ridge
+    Transform {
+      translation 0 0.50 -0.28
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.48 0.38 0.16
+            roughness 0.4
+            metalness 0.28
+          }
+          geometry Box { size 0.36 0.035 0.10 }
+        }
+      ]
+    }
+
+    # Left eye housing (large)
+    Transform {
+      translation -0.10 0.44 -0.34
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.22 0.21 0.19
+            roughness 0.22
+            metalness 0.6
+          }
+          geometry Cylinder { radius 0.085 height 0.09 }
+        }
+      ]
+    }
+    # Left lens (cyan glow)
+    Transform {
+      translation -0.10 0.44 -0.395
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.12 0.88 0.98
+            roughness 0.06
+            metalness 0.08
+            emissiveColor 0.10 0.50 0.60
+          }
+          geometry Cylinder { radius 0.06 height 0.035 }
+        }
+      ]
+    }
+    # Right eye housing
+    Transform {
+      translation 0.10 0.44 -0.34
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.22 0.21 0.19
+            roughness 0.22
+            metalness 0.6
+          }
+          geometry Cylinder { radius 0.085 height 0.09 }
+        }
+      ]
+    }
+    # Right lens
+    Transform {
+      translation 0.10 0.44 -0.395
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.12 0.88 0.98
+            roughness 0.06
+            metalness 0.08
+            emissiveColor 0.10 0.50 0.60
+          }
+          geometry Cylinder { radius 0.06 height 0.035 }
+        }
+      ]
+    }
+
+    # ========== CHEST PANEL + STATUS LED ==========
+    Transform {
+      translation 0 0.05 -0.32
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.28 0.26 0.22
+            roughness 0.35
+            metalness 0.4
+          }
+          geometry Box { size 0.36 0.16 0.05 }
+        }
+      ]
+    }
+    LED {
+      name "status_led"
+      translation 0 0.08 -0.355
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.1 0.95 1.0
+            roughness 0.1
+            metalness 0.05
+            emissiveColor 0.25 0.6 0.7
+          }
+          geometry Box { size 0.14 0.03 0.02 }
+        }
+      ]
+      color [ 0 0 0, 0.1 0.9 1.0, 0.2 0.95 0.35, 1.0 0.55 0.1, 1.0 0.15 0.1 ]
+    }
+
+    # Cargo LED
+    LED {
+      name "cargo_led"
+      translation 0 0.30 0.06
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.95 0.4
+            roughness 0.12
+            metalness 0.05
+            emissiveColor 0.12 0.55 0.22
+          }
+          geometry Box { size 0.12 0.012 0.12 }
+        }
+      ]
+      color [ 0 0 0, 0.25 0.95 0.4 ]
+    }
+
+    # Amber beacon
+    Transform {
+      translation 0 0.38 0.20
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.95 0.55 0.1
+            roughness 0.18
+            metalness 0.08
+            emissiveColor 0.5 0.25 0.03
+          }
+          geometry Cylinder { radius 0.04 height 0.08 }
+        }
+      ]
+    }
+    Transform {
+      translation 0 0.33 0.20
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.28 0.26 0.22
+            roughness 0.3
+            metalness 0.5
+          }
+          geometry Cylinder { radius 0.05 height 0.02 }
+        }
+      ]
+    }
+    LED {
+      name "beacon_led"
+      translation 0 0.43 0.20
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 1.0 0.6 0.1
+            roughness 0.12
+            metalness 0.05
+            emissiveColor 0.55 0.28 0.02
+          }
+          geometry Cylinder { radius 0.028 height 0.025 }
+        }
+      ]
+      color [ 0 0 0, 1.0 0.55 0.08 ]
+    }
+
+    # Front bumper
+    Transform {
+      translation 0 -0.08 -0.34
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.25 0.23 0.20
+            roughness 0.4
+            metalness 0.4
+          }
+          geometry Box { size 0.62 0.07 0.06 }
+        }
+      ]
+    }
+
+    # Cyan accent strip on chest
+    Transform {
+      translation 0 0.0 -0.33
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.05 0.85 0.95
+            roughness 0.1
+            metalness 0.1
+            emissiveColor 0.05 0.42 0.52
+          }
+          geometry Box { size 0.28 0.012 0.015 }
+        }
+      ]
+    }
+
+    # ========== DRIVE WHEELS (fixed axis for rolling) ==========
+    # Axle along X (left-right), robot faces -Z
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 1 0 0
+        anchor -0.38 0 0
+      }
+      device [
+        RotationalMotor {
+          name "left_wheel_motor"
+          maxVelocity 12
+          maxTorque 40
+        }
+      ]
+      endPoint Solid {
+        translation -0.38 0 0
+        rotation 0 0 1 1.5708
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.08 0.08 0.08
+              roughness 0.9
+              metalness 0.05
+            }
+            geometry Cylinder { radius 0.125 height 0.08 }
+          }
+          Transform {
+            translation 0 0.0 0
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.70 0.55 0.20
+                  roughness 0.28
+                  metalness 0.6
+                }
+                geometry Cylinder { radius 0.05 height 0.082 }
+              }
+            ]
+          }
+        ]
+        name "left_wheel"
+        boundingObject Transform {
+          rotation 0 0 1 1.5708
+          children [ Cylinder { radius 0.125 height 0.08 } ]
+        }
+        # 运动学模式：轮子不带物理，才能跟随 supervisor 写入的车体位姿
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 1 0 0
+        anchor 0.38 0 0
+      }
+      device [
+        RotationalMotor {
+          name "right_wheel_motor"
+          maxVelocity 12
+          maxTorque 40
+        }
+      ]
+      endPoint Solid {
+        translation 0.38 0 0
+        rotation 0 0 1 1.5708
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.08 0.08 0.08
+              roughness 0.9
+              metalness 0.05
+            }
+            geometry Cylinder { radius 0.125 height 0.08 }
+          }
+          Transform {
+            translation 0 0.0 0
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.70 0.55 0.20
+                  roughness 0.28
+                  metalness 0.6
+                }
+                geometry Cylinder { radius 0.05 height 0.082 }
+              }
+            ]
+          }
+        ]
+        name "right_wheel"
+        boundingObject Transform {
+          rotation 0 0 1 1.5708
+          children [ Cylinder { radius 0.125 height 0.08 } ]
+        }
+        # 运动学模式：轮子不带物理，才能跟随 supervisor 写入的车体位姿
+      }
+    }
+
+
+    # ========== SENSORS ==========
+    DistanceSensor {
+      name "front_distance"
+      translation 0 0.12 -0.40
+      rotation 0 1 0 0
+      lookupTable [
+        0 1000 0
+        0.2 700 0
+        0.5 400 0
+        1.0 150 0
+        2.0 0 0
+      ]
+      type "infra-red"
+      numberOfRays 3
+      aperture 0.35
+    }
+    DistanceSensor {
+      name "left_distance"
+      translation -0.36 0.10 -0.10
+      rotation 0 1 0 0.9
+      lookupTable [
+        0 1000 0
+        0.2 700 0
+        0.5 400 0
+        1.0 150 0
+        2.0 0 0
+      ]
+      type "infra-red"
+      numberOfRays 2
+      aperture 0.3
+    }
+    DistanceSensor {
+      name "right_distance"
+      translation 0.36 0.10 -0.10
+      rotation 0 1 0 -0.9
+      lookupTable [
+        0 1000 0
+        0.2 700 0
+        0.5 400 0
+        1.0 150 0
+        2.0 0 0
+      ]
+      type "infra-red"
+      numberOfRays 2
+      aperture 0.3
+    }
+    Camera {
+      name "front_camera"
+      translation 0 0.44 -0.42
+      rotation 0 1 0 0
+      fieldOfView 1.1
+      width 128
+      height 64
+      near 0.05
+    }
+    # ===== 数智化改造：定位与姿态（阶段 P0） =====
+    GPS {
+      name "gps"
+      translation 0 0.20 0
+    }
+    Compass {
+      name "compass"
+      translation 0 0.20 0
+    }
+  ]
+  # 运动学数字孪生：由 supervisor 写入位姿，不用 ODE 刚体
+  controller "smart_factory_agv"
+}
+
